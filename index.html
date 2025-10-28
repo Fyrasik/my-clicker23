@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>F-Clicker Pro</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  body {
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #333300 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #fff;
+  }
+
+  .container {
+    background-color: rgba(0, 0, 0, 0.7);
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+    padding: 30px;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+  }
+
+  /* Login Screen */
+  .screen {
+    display: none; /* Изначально скрыты */
+    text-align: center;
+  }
+  
+  .active {
+    display: block; /* Показываем активный экран */
+  }
+  
+  h1 {
+    color: #ffd700;
+    margin-bottom: 20px;
+    font-size: 2.2rem;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
+  
+  input {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 15px 0;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+  }
+  
+  input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  input:focus {
+    border-color: #ffd700;
+    outline: none;
+  }
+  
+  button {
+    background: linear-gradient(to right, #ffd700, #ffed4e);
+    color: #000;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin: 10px 5px;
+    font-weight: bold;
+  }
+  
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+  }
+
+  /* Game Interface */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 10px;
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+  }
+  
+  .title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
+  
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .profile img {
+    width: 40px; 
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #ffd700;
+  }
+  
+  .rank-badge {
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    color: #000;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 5px;
+  }
+  
+  .coins {
+    font-size: 32px;
+    margin: 20px 0;
+    text-align: center;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    animation: shine 2s ease-in-out infinite alternate;
+  }
+  
+  @keyframes shine {
+    0% { filter: brightness(1); }
+    100% { filter: brightness(1.3); }
+  }
+  
+  /* Energy System */
+  .energy-container {
+    background: rgba(40, 40, 40, 0.8);
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+  }
+  
+  .energy-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #ffd700;
+  }
+  
+  .energy-bar {
+    width: 100%;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  .energy-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ffed4e);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    position: relative;
+  }
+  
+  .energy-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  
+  .character-container {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0;
+  }
+  
+  .character {
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a2a2a 0%, #000 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    border: 4px solid #ffd700;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+  
+  .character:active {
+    transform: scale(0.95);
+  }
+  
+  .character img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 30px 0;
+  }
+  
+  .stat {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    background: rgba(40, 40, 40, 0.8);
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+  }
+  
+  .stat img {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    filter: invert(1);
+  }
+  
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  
+  .tab {
+    background: rgba(40, 40, 40, 0.8);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    padding: 12px 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s ease;
+    font-size: 0.9em;
+  }
+  
+  .tab.active {
+    background: rgba(255, 215, 0, 0.2);
+    border-color: #ffd700;
+  }
+  
+  .tab:hover {
+    background: rgba(255, 215, 0, 0.1);
+  }
+  
+  /* Pages */
+  .page {
+    display: none;
+    background: rgba(40, 40, 40, 0.8);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    margin-top: 20px;
+    min-height: 400px;
+  }
+  
+  .page.active {
+    display: block;
+  }
+  
+  /* Upgrades Grid */
+  .upgrades-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+  }
+  
+  .upgrade-item {
+    background: rgba(50, 50, 50, 0.8);
+    padding: 20px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .upgrade-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #ffd700;
+    transform: translateY(-2px);
+  }
+  
+  .upgrade-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .upgrade-name {
+    font-weight: bold;
+    color: #ffd700;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+  }
+  
+  .upgrade-cost {
+    color: #ffd700;
+    font-size: 0.9em;
+    margin-bottom: 5px;
+  }
+  
+  .upgrade-level {
+    font-size: 0.8em;
+    color: #888;
+  }
+  
+  /* Leaderboard */
+  .leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+    background: rgba(40, 40, 40, 0.8);
+    margin: 8px 0;
+    border-radius: 8px;
+    align-items: center;
+  }
+  
+  .leaderboard-item.you {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid #ffd700;
+  }
+  
+  .player-rank {
+    font-weight: bold;
+    width: 30px;
+    color: #ffd700;
+  }
+  
+  /* Bonuses */
+  .bonus-item {
+    background: rgba(50, 50, 50, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 15px 0;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+  }
+  
+  .bonus-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #ffd700;
+  }
+  
+  .bonus-reward {
+    color: #ffd700;
+    font-weight: bold;
+    font-size: 1.2em;
+    margin: 10px 0;
+  }
+
+  .coin-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    z-index: 2;
+  }
+
+  .logout-btn {
+    background: linear-gradient(to right, #e74c3c, #c0392b);
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  /* Notification System */
+  .notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(40, 40, 40, 0.95);
+    color: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #ffd700;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    z-index: 1000;
+    max-width: 300px;
+    transform: translateX(400px); /* Изначально за пределами экрана */
+    transition: transform 0.3s ease;
+  }
+
+  .notification.show {
+    transform: translateX(0); /* Показываем, сдвигая слева */
+  }
+
+  .notification.success {
+    border-left-color: #28a745; /* Зеленый цвет для успеха */
+  }
+
+  .notification.error {
+    border-left-color: #dc3545; /* Красный цвет для ошибки */
+  }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="container">
+  <!-- Изначально показываем только экран логина -->
+  <div id="login-screen" class="screen active">
+    <h1>F-Clicker Pro</h1>
+    <p>Введите ваш никнейм, чтобы начать играть</p>
+    <input type="text" id="username-input" placeholder="Ваш никнейм" maxlength="20">
+    <button id="login-btn">Начать игру</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen"> <!-- Изначально скрыт -->
+    <div class="header">
+      <div class="title">F-Clicker Pro</div>
+      <div class="profile">
+        <!-- Можно добавить иконку пользователя или аватар -->
+        <img src="https://via.placeholder.com/40/ffd700/000?text=F" alt="Профиль" />
+        <div>
+          <span id="player-name">Игрок</span>
+          <span class="rank-badge" id="player-rank">Новичок</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="coins">
+      <!-- Добавлено форматирование чисел -->
+      <div id="balance">0 <span style="color: #ffd700">Fcoin</span></div>
+    </div>
+
+    <!-- Energy System -->
+    <div class="energy-container">
+      <div class="energy-header">
+        <span>⚡ Энергия</span>
+        <span id="energy-display">100/100</span>
+      </div>
+      <div class="energy-bar">
+        <div class="energy-fill" id="energy-bar" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Clicker Page -->
+    <div class="page active" id="clicker-page">
+      <div class="character-container">
+        <div class="character" id="click-character">
+          <img src="https://pixsafe.online/view?id=RSaco" alt="Кликер" id="clickImage" />
+          <div class="coin-label">Fcoin</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <img src="https://img.icons8.com/ios/50/ffffff/lightning-bolt.png" alt="Сила клика"/>
+          <div id="clickPower">Сила: 1</div>
+        </div>
+        <div class="stat">
+          <img src="https://img.icons8.com/ios/50/ffffff/rocket.png" alt="Всего кликов"/>
+          <div id="totalClicks">Кликов: 0</div>
+        </div>
+      </div>
+      <div style="text-align: center; color: #ffd700; font-weight: bold; margin-top: 20px;">
+        Кликай на картинку чтобы зарабатывать Fcoin! 🎯
+      </div>
+    </div>
+
+    <!-- Upgrades Page -->
+    <div class="page" id="upgrades-page">
+      <h3 style="color: #ffd700; margin-bottom: 20px; text-align: center;">⚡ Улучшения</h3>
+      <div class="upgrades-grid" id="upgradesGrid">
+        <!-- Upgrades will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Leaderboard Page -->
+    <div class="page" id="leaderboard-page">
+      <h3 style="color: #ffd700; margin-bottom: 20px; text-align: center;">🏆 Топ игроков</h3>
+      <div class="leaderboard-list" id="leaderboardList">
+        <!-- Leaderboard will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Bonuses Page -->
+    <div class="page" id="bonuses-page">
+      <h3 style="color: #ffd700; margin-bottom: 20px; text-align: center;">🎁 Бонусы</h3>
+      <div class="bonus-item" id="bonus-youtube">
+        <div style="font-weight:bold; font-size: 1.1em;">📺 Подписка на YouTube</div>
+        <div class="bonus-reward">+2,000 Fcoin</div>
+        <div>Подпишись на наш канал и получи награду!</div>
+      </div>
+      <div class="bonus-item" id="bonus-daily">
+        <div style="font-weight:bold; font-size: 1.1em;">📅 Ежедневный бонус</div>
+        <div class="bonus-reward">+500 Fcoin</div>
+        <div>Заходи каждый день за новой наградой!</div>
+      </div>
+      <div class="bonus-item" id="bonus-friend">
+        <div style="font-weight:bold; font-size: 1.1em;">👥 Пригласи друга</div>
+        <div class="bonus-reward">+1,000 Fcoin</div>
+        <div>Поделись игрой с друзьями!</div>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs">
+      <div class="tab active" id="tab-clicker">🎮 Кликер</div>
+      <div class="tab" id="tab-upgrades">⚡ Улучшения</div>
+      <div class="tab" id="tab-leaderboard">🏆 Топ</div>
+      <div class="tab" id="tab-bonuses">🎁 Бонусы</div>
+    </div>
+
+    <button id="logout-btn" class="logout-btn">Выйти</button>
+  </div>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+  // Game State
+  let currentUser = null;
+  let balance = 0;
+  let clickPower = 1;
+  let totalClicks = 0;
+  let autoClicker = 0;
+  let claimedBonuses = [];
+  let energy = 100;
+  let maxEnergy = 100;
+  let lastEnergyUpdate = Date.now();
+
+  // Rank System
+  const ranks = [
+    { name: "Новичок", min: 0, max: 99 },
+    { name: "Бронза", min: 100, max: 999 },
+    { name: "Серебро", min: 1000, max: 4999 },
+    { name: "Золото", min: 5000, max: 9999 },
+    { name: "Платина", min: 10000, max: 24999 },
+    { name: "Алмаз", min: 25000, max: 49999 },
+    { name: "Мастер", min: 50000, max: 99999 },
+    { name: "Легенда", min: 100000, max: Infinity }
+  ];
+
+  // Система улучшений
+  const upgradesData = [
+    {
+      id: 1,
+      name: "💪 Усиленный палец",
+      cost: 50,
+      power: 1,
+      description: "+1 к силе клика",
+      level: 0,
+      maxLevel: 10,
+      initialCost: 50 // Сохраняем начальную стоимость для расчета будущих
+    },
+    {
+      id: 2,
+      name: "🚀 Автокликер",
+      cost: 200,
+      power: 0, // Этот апгрейд увеличивает autoClicker, а не clickPower
+      description: "+1 автоклик в секунду",
+      level: 0,
+      maxLevel: 5,
+      initialCost: 200
+    },
+    {
+      id: 3,
+      name: "⚡ Мега-клик",
+      cost: 500,
+      power: 5,
+      description: "+5 к силе клика",
+      level: 0,
+      maxLevel: 3,
+      initialCost: 500
+    },
+    {
+      id: 4,
+      name: "🔋 Батарея",
+      cost: 300,
+      power: 0, // Этот апгрейд увеличивает maxEnergy
+      description: "+20 к максимальной энергии",
+      level: 0,
+      maxLevel: 5,
+      initialCost: 300
+    }
+  ];
+
+  // Database Functions
+  function initDatabase() {
+    if (!localStorage.getItem('fclicker_users')) {
+      localStorage.setItem('fclicker_users', JSON.stringify({}));
+    }
+  }
+
+  function getUsers() {
+    // Обработка ошибки при парсинге JSON
+    try {
+      return JSON.parse(localStorage.getItem('fclicker_users')) || {};
+    } catch (e) {
+      console.error("Ошибка при чтении базы данных:", e);
+      localStorage.setItem('fclicker_users', JSON.stringify({})); // Сброс, если данные повреждены
+      return {};
+    }
+  }
+
+  function saveUser(username, userData) {
+    const users = getUsers();
+    users[username] = {
+      ...userData,
+      lastPlayed: new Date().toISOString() // Добавляем дату последнего входа
+    };
+    localStorage.setItem('fclicker_users', JSON.stringify(users));
+  }
+
+  function getUser(username) {
+    const users = getUsers();
+    return users[username] || null;
+  }
+
+  // Rank System
+  function getRank(balance) {
+    // Находим ранг, где баланс находится между min и max, или самый высокий, если баланс бесконечный
+    return ranks.find(rank => balance >= rank.min && balance <= rank.max) || ranks[ranks.length - 1];
+  }
+
+  // Energy System
+  function updateEnergy() {
+    const now = Date.now();
+    const timeDiffSeconds = (now - lastEnergyUpdate) / 1000; // Разница во времени в секундах
+    
+    // Восстановление энергии: 1 единица каждые 2 секунды
+    if (energy < maxEnergy) {
+      const energyGain = Math.floor(timeDiffSeconds / 2); // Сколько полных 2-секундных интервалов прошло
+      if (energyGain > 0) {
+        energy = Math.min(maxEnergy, energy + energyGain); // Не превышаем maxEnergy
+        // Корректируем lastEnergyUpdate, чтобы не потерять дробную часть времени
+        lastEnergyUpdate = now - (timeDiffSeconds % 2) * 1000; 
+        updateEnergyDisplay();
+      }
+    } else {
+      lastEnergyUpdate = now; // Если энергия полная, просто обновляем время
+    }
+  }
+
+  function updateEnergyDisplay() {
+    const energyFill = document.getElementById('energy-bar');
+    const energyDisplay = document.getElementById('energy-display');
+    const percentage = (energy / maxEnergy) * 100;
+    
+    energyFill.style.width = percentage.toFixed(2) + '%'; // Используем toFixed для точности
+    energyDisplay.textContent = `${energy}/${maxEnergy}`;
+  }
+
+  function useEnergy(amount) {
+    if (energy >= amount) {
+      energy -= amount;
+      updateEnergyDisplay();
+      return true; // Успешно потрачено
+    }
+    return false; // Недостаточно энергии
+  }
+
+  // Notification System
+  function showNotification(message, type = 'success') { // Добавим тип уведомления
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    // Удаляем все возможные типы, чтобы избежать конфликтов
+    notification.className = 'notification'; 
+    notification.classList.add(type); // Добавляем текущий тип
+    notification.classList.add('show'); // Показываем уведомление
+    
+    setTimeout(() => {
+      notification.classList.remove('show'); // Скрываем через 3 секунды
+    }, 3000);
+  }
+
+  // Leaderboard
+  function updateLeaderboard() {
+    const users = getUsers();
+    // Сортируем пользователей по балансу (по убыванию) и берем топ 10
+    const sortedUsers = Object.entries(users)
+      .sort((a, b) => b[1].balance - a[1].balance)
+      .slice(0, 10);
+    
+    const container = document.getElementById('leaderboardList');
+    container.innerHTML = ''; // Очищаем предыдущий список
+    
+    if (sortedUsers.length === 0) {
+      container.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">Пока нет игроков</div>';
+      return;
+    }
+    
+    sortedUsers.forEach(([username, data], index) {
+      const item = document.createElement('div');
+      // Добавляем класс 'you' для текущего игрока
+      item.className = `leaderboard-item ${username === currentUser ? 'you' : ''}`;
+      const rank = getRank(data.balance);
+      
+      item.innerHTML = `
+        <div class="player-rank">${index + 1}</div>
+        <div style="flex: 1; text-align: left; margin-left: 10px;">
+          ${username}
+          <div style="font-size: 12px; color: #ffd700;">${rank.name}</div>
+        </div>
+        <div style="color: #ffd700; font-weight: bold;">${data.balance.toLocaleString()} Fcoin</div>
+      `;
+      
+      container.appendChild(item);
+    });
+  }
+
+  // Game Functions
+  function handleClick() {
+    if (!currentUser) return; // Если нет текущего пользователя, ничего не делаем
+    
+    // Проверка энергии перед кликом
+    if (!useEnergy(1)) { // Тратим 1 энергию за клик
+      showNotification('Недостаточно энергии! Подожди немного.', 'error');
+      return;
+    }
+    
+    balance += clickPower;
+    totalClicks++;
+    updateDisplay();
+    saveGame(); // Сохраняем игру после каждого успешного клика
+  }
+
+  function updateDisplay() {
+    document.getElementById('balance').innerHTML = balance.toLocaleString() + ' <span style="color: #ffd700">Fcoin</span>';
+    document.getElementById('clickPower').textContent = 'Сила: ' + clickPower;
+    document.getElementById('totalClicks').textContent = 'Кликов: ' + totalClicks;
+    document.getElementById('player-name').textContent = currentUser;
+    
+    // Обновление ранга
+    const rank = getRank(balance);
+    document.getElementById('player-rank').textContent = rank.name;
+    
+    renderUpgrades(); // Перерисовываем список улучшений
+    updateLeaderboard(); // Обновляем таблицу лидеров
+    updateEnergyDisplay(); // Обновляем отображение энергии
+  }
+
+  function showPage(pageName) {
+    // Скрываем все страницы
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('active');
+    });
+    // Деактивируем все вкладки
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.remove('active');
+    });
+
+    // Показываем нужную страницу и активируем соответствующую вкладку
+    document.getElementById(pageName + '-page').classList.add('active');
+    document.getElementById('tab-' + pageName).classList.add('active');
+  }
+
+  function renderUpgrades() {
+    const container = document.getElementById('upgradesGrid');
+    container.innerHTML = ''; // Очищаем контейнер перед отрисовкой
+
+    upgradesData.forEach(upgrade => {
+      const canAfford = balance >= upgrade.cost;
+      const isMaxLevel = upgrade.level >= upgrade.maxLevel;
+      
+      const element = document.createElement('div');
+      // Добавляем класс 'disabled' если нет средств или достигнут максимальный уровень
+      element.className = `upgrade-item ${!canAfford || isMaxLevel ? 'disabled' : ''}`;
+      
+      element.innerHTML = `
+        <div class="upgrade-name">${upgrade.name}</div>
+        <div class="upgrade-cost">${upgrade.cost.toLocaleString()} Fcoin</div>
+        <div style="font-size: 0.8em; margin-bottom: 5px;">${upgrade.description}</div>
+        <div class="upgrade-level">Ур. ${upgrade.level}/${upgrade.maxLevel}</div>
+      `;
+      
+      // Если можно купить и не максимальный уровень, добавляем обработчик клика
+      if (!isMaxLevel && canAfford) {
+        element.onclick = () => buyUpgrade(upgrade.id);
+      }
+      
+      container.appendChild(element);
+    });
+  }
+
+  function buyUpgrade(upgradeId) {
+    const upgrade = upgradesData.find(u => u.id === upgradeId);
+    
+    // Проверки: существует ли улучшение, хватает ли баланса, не максимальный ли уровень
+    if (!upgrade || balance < upgrade.cost || upgrade.level >= upgrade.maxLevel) {
+      return; // Ничего не делаем, если условие не выполнено
+    }
+    
+    balance -= upgrade.cost; // Списываем стоимость
+    upgrade.level++; // Увеличиваем уровень
+    
+    // Применяем эффект улучшения
+    if (upgrade.power > 0) { // Улучшения, увеличивающие силу клика
+      clickPower += upgrade.power;
+    } else if (upgrade.id === 2) { // Автокликер
+      autoClicker += 1;
+    } else if (upgrade.id === 4) { // Батарея
+      maxEnergy += 20;
+      energy = maxEnergy; // Полное восстановление энергии при покупке этого улучшения
+    }
+    
+    // Увеличиваем стоимость следующего уровня. Можно использовать более сложную формулу.
+    // Здесь просто умножаем на 1.5 и округляем.
+    upgrade.cost = Math.floor(upgrade.cost * 1.5);
+    
+    updateDisplay(); // Обновляем интерфейс
+    saveGame(); // Сохраняем игру
+    showNotification(`${upgrade.name} улучшено до уровня ${upgrade.level}!`);
+  }
+
+  function claimBonus(amount, bonusType) {
+    // Проверяем, был ли бонус уже получен
+    if (claimedBonuses.includes(bonusType)) {
+      showNotification('Этот бонус уже получен!', 'error');
+      return;
+    }
+    
+    balance += amount; // Добавляем награду
+    claimedBonuses.push(bonusType); // Добавляем тип бонуса в список полученных
+    updateDisplay(); // Обновляем интерфейс
+    saveGame(); // Сохраняем игру
+    
+    let message = '';
+    // Действия в зависимости от типа бонуса
+    switch(bonusType) {
+      case 'youtube':
+        message = 'Подпишись на наш YouTube канал!';
+        // Открываем ссылку в новой вкладке
+        window.open('https://youtube.com', '_blank'); 
+        break;
+      case 'daily':
+        message = 'Возвращайся завтра за новым бонусом!';
+        break;
+      case 'friend':
+        message = 'Поделись игрой с друзьями!';
+        break;
+    }
+    
+    showNotification(`+${amount.toLocaleString()} Fcoin! ${message}`, 'success');
+  }
+
+  // Save/Load Game
+  function saveGame() {
+    if (!currentUser) return; // Если нет текущего пользователя, не сохраняем
+    
+    // Формируем объект с данными пользователя
+    const userData = {
+      balance,
+      clickPower,
+      totalClicks,
+      autoClicker,
+      claimedBonuses,
+      energy,
+      maxEnergy,
+      lastEnergyUpdate,
+      upgrades: upgradesData.map(upgrade => ({ // Сохраняем состояние улучшений
+        id: upgrade.id,
+        level: upgrade.level,
+        cost: upgrade.cost // Сохраняем текущую стоимость для следующего уровня
+      }))
+    };
+    
+    saveUser(currentUser, userData); // Сохраняем в localStorage
+    localStorage.setItem('fclicker_lastUser', currentUser); // Запоминаем последнего пользователя для автологина
+  }
+
+  function loadGame() {
+    if (!currentUser) return; // Если нет текущего пользователя, не загружаем
+    
+    const userData = getUser(currentUser); // Получаем данные пользователя
+    if (userData) {
+      // Загружаем значения, используя || для установки значений по умолчанию, если они отсутствуют
+      balance = userData.balance || 0;
+      clickPower = userData.clickPower || 1;
+      totalClicks = userData.totalClicks || 0;
+      autoClicker = userData.autoClicker || 0;
+      claimedBonuses = userData.claimedBonuses || [];
+      energy = userData.energy || 100;
+      maxEnergy = userData.maxEnergy || 100;
+      lastEnergyUpdate = userData.lastEnergyUpdate || Date.now();
+      
+      // Загружаем состояние улучшений
+      if (userData.upgrades) {
+        userData.upgrades.forEach(savedUpgrade => {
+          const upgrade = upgradesData.find(u => u.id === savedUpgrade.id);
+          if (upgrade) {
+            upgrade.level = savedUpgrade.level;
+            upgrade.cost = savedUpgrade.cost;
+          }
+        });
+      }
+    }
+  }
+
+  // Auto-clicker
+  function autoClick() {
+    if (autoClicker > 0 && currentUser) { // Если есть автокликеры и пользователь активен
+      balance += autoClicker; // Прибавляем к балансу
+      totalClicks += autoClicker; // Прибавляем к общему числу кликов
+      updateDisplay(); // Обновляем интерфейс
+      // Сохранение при автоклике не так критично, но можно добавить, если нужно
+      // saveGame(); 
+    }
+  }
+
+  // Game Loop
+  function gameLoop() {
+    updateEnergy(); // Обновляем энергию
+    autoClick(); // Обрабатываем автоклики
+    requestAnimationFrame(gameLoop); // Запрашиваем следующий кадр анимации
+  }
+
+  // Автосохранение каждые 30 секунд
+  setInterval(() => {
+    if (currentUser) saveGame();
+  }, 30000); 
+
+  // Login System
+  function login() {
+    const usernameInput = document.getElementById('username-input');
+    const username = usernameInput.value.trim(); // Убираем пробелы по краям
+    
+    if (!username) { // Проверка на пустое поле
+      showNotification('Пожалуйста, введите никнейм', 'error');
+      return;
+    }
+    
+    currentUser = username; // Устанавливаем текущего пользователя
+    
+    // Инициализация или загрузка данных пользователя
+    if (!getUser(username)) { // Если пользователя нет в базе
+      const initialData = { // Начальные данные для нового пользователя
+        balance: 0,
+        clickPower: 1,
+        totalClicks: 0,
+        autoClicker: 0,
+        claimedBonuses: [],
+        energy: 100,
+        maxEnergy: 100,
+        lastEnergyUpdate: Date.now(),
+        upgrades: upgradesData.map(upgrade => ({ // Инициализируем улучшения
+          id: upgrade.id,
+          level: 0,
+          cost: upgrade.initialCost || upgrade.cost // Используем initialCost, если он есть
+        }))
+      };
+      saveUser(username, initialData); // Сохраняем нового пользователя
+      showNotification(`Добро пожаловать, ${username}!`);
+    } else { // Если пользователь существует
+      loadGame(); // Загружаем его данные
+      showNotification(`С возвращением, ${username}!`);
+    }
+    
+    // Обновляем интерфейс и запускаем игровой цикл
+    document.getElementById('login-screen').classList.remove('active'); // Скрываем экран логина
+    document.getElementById('game-screen').classList.add('active');   // Показываем игровой экран
+    updateDisplay(); // Обновляем отображаемые данные
+    gameLoop(); // Запускаем основной игровой цикл
+  }
+
+  function logout() {
+    saveGame(); // Сохраняем игру перед выходом
+    currentUser = null; // Сбрасываем текущего пользователя
+    document.getElementById('username-input').value = ''; // Очищаем поле ввода ника
+    document.getElementById('game-screen').classList.remove('active'); // Скрываем игровой экран
+    document.getElementById('login-screen').classList.add('active');   // Показываем экран логина
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', function() {
+    initDatabase(); // Инициализируем базу данных при загрузке страницы
+    
+    // Добавляем обработчики событий
+    document.getElementById('login-btn').addEventListener('click', login); // Кнопка "Начать игру"
+    document.getElementById('logout-btn').addEventListener('click', logout); // Кнопка "Выйти"
+    
+    // Обработка нажатия Enter в поле ника
+    document.getElementById('username-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        login(); // Вызываем функцию логина при нажатии Enter
+      }
+    });
+    
+    // Обработчики для вкладок
+    document.getElementById('tab-clicker').addEventListener('click', function() { showPage('clicker'); });
+    document.getElementById('tab-upgrades').addEventListener('click', function() { showPage('upgrades'); });
+    document.getElementById('tab-leaderboard').addEventListener('click', function() { showPage('leaderboard'); });
+    document.getElementById('tab-bonuses').addEventListener('click', function() { showPage('bonuses'); });
+    
+    // Обработчики для бонусов
+    document.getElementById('bonus-youtube').addEventListener('click', function() { claimBonus(2000, 'youtube'); });
+    document.getElementById('bonus-daily').addEventListener('click', function() { claimBonus(500, 'daily'); });
+    document.getElementById('bonus-friend').addEventListener('click', function() { claimBonus(1000, 'friend'); });
+    
+    // Обработчик клика по персонажу
+    document.getElementById('click-character').addEventListener('click', handleClick);
+    
+    // Автологин последнего пользователя, если он существует
+    const lastUser = localStorage.getItem('fclicker_lastUser');
+    if (lastUser && getUser(lastUser)) { // Проверяем, есть ли последний пользователь и существуют ли его данные
+      document.getElementById('username-input').value = lastUser; // Устанавливаем ник в поле ввода
+      // Небольшая задержка, чтобы DOM был полностью готов
+      setTimeout(login, 500); 
+    }
+  });
+</script>
+</body>
+</html>
